@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You — December 23</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #040407;
+      --gold-soft: #f5d6a1;
+      --gold-bright: #ffe8b8;
+      --rose-glow: #ff758f;
+      --text-main: #f8f5f0;
+      --text-muted: #a69f98;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Cormorant Garamond', serif;
+      overflow: hidden;
+    }
+
+    /* =========================================================
+       DUAL-LAYER SEAMLESS PHOTO STAGE (UNCROPPED + FEATHERED)
+       ========================================================= */
+    .photo-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 3.6s ease-in-out;
+    }
+
+    body.cinema-active .photo-stage {
+      opacity: 1;
+    }
+
+    .photo-slot {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 3.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-slot.active {
+      opacity: 1;
+    }
+
+    .photo-ambient {
+      position: absolute;
+      inset: -12%;
+      background-size: cover;
+      background-position: center;
+      filter: blur(38px) brightness(0.24) saturate(1.15);
+      transform: scale(1.15);
+    }
+
+    .photo-main {
+      position: relative;
+      z-index: 2;
+      max-width: min(86vw, 680px);
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 18px;
+      filter: brightness(0.46) contrast(1.06) saturate(0.95);
+      -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 54%, rgba(0,0,0,0.45) 78%, transparent 100%);
+      mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 54%, rgba(0,0,0,0.45) 78%, transparent 100%);
+      transform: scale(1) translateY(0px);
+      will-change: transform, filter;
+    }
+
+    .photo-slot.active .photo-main.motion-zoom-in {
+      animation: kenBurnsIn 36s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    .photo-slot.active .photo-main.motion-zoom-out {
+      animation: kenBurnsOut 36s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    .photo-slot.active .photo-main.motion-drift-left {
+      animation: kenBurnsLeft 36s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    .photo-slot.active .photo-main.motion-drift-right {
+      animation: kenBurnsRight 36s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    .photo-stage.highlight-bloom .photo-slot.active .photo-main {
+      filter: brightness(0.58) contrast(1.08) saturate(1.05);
+      transition: filter 1.8s ease;
+    }
+
+    @keyframes kenBurnsIn {
+      0%   { transform: scale(1.00) translate(0px, 4px); }
+      100% { transform: scale(1.09) translate(0px, -8px); }
+    }
+    @keyframes kenBurnsOut {
+      0%   { transform: scale(1.09) translate(0px, -6px); }
+      100% { transform: scale(1.00) translate(0px, 6px); }
+    }
+    @keyframes kenBurnsLeft {
+      0%   { transform: scale(1.03) translate(8px, 0px); }
+      100% { transform: scale(1.09) translate(-10px, -4px); }
+    }
+    @keyframes kenBurnsRight {
+      0%   { transform: scale(1.03) translate(-8px, 0px); }
+      100% { transform: scale(1.09) translate(10px, -4px); }
+    }
+
+    #star-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(4, 4, 7, 0.18) 22%, rgba(4, 4, 7, 0.93) 96%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .emotion-aura {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 72vw;
+      height: 72vw;
+      max-width: 720px;
+      max-height: 720px;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(245, 214, 161, 0.08) 0%, rgba(255, 117, 143, 0.04) 45%, transparent 72%);
+      border-radius: 50%;
+      z-index: 3;
+      pointer-events: none;
+      animation: auraBreath 7s ease-in-out infinite;
+      transition: background 1.5s ease;
+    }
+
+    body.finale-mode .emotion-aura {
+      background: radial-gradient(circle, rgba(255, 223, 158, 0.16) 0%, rgba(255, 117, 143, 0.09) 48%, transparent 75%);
+    }
+
+    @keyframes auraBreath {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.6; }
+      50% { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }
+    }
+
+    .letterbox-top, .letterbox-bottom {
+      position: fixed;
+      left: 0;
+      width: 100%;
+      height: 0vh;
+      background: #000;
+      z-index: 20;
+      transition: height 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letterbox-top { top: 0; border-bottom: 1px solid rgba(245, 214, 161, 0.12); }
+    .letterbox-bottom { bottom: 0; border-top: 1px solid rgba(245, 214, 161, 0.12); }
+    body.cinema-active .letterbox-top,
+    body.cinema-active .letterbox-bottom {
+      height: 8vh;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* 1. Intro Loader Screen */
+    .intro-text {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 6vw, 4.2rem);
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      color: var(--gold-soft);
+      text-shadow: 0 0 35px rgba(245, 214, 161, 0.4);
+      opacity: 0;
+      transform: translateY(15px) scale(0.97);
+      animation: introReveal 4.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes introReveal {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); filter: blur(8px); }
+      30% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+      75% { opacity: 1; transform: translateY(0) scale(1.02); filter: blur(0); }
+      100% { opacity: 0; transform: translateY(-12px) scale(1.04); filter: blur(6px); }
+    }
+
+    /* 2. Landing Screen */
+    .landing-badge {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 1.5rem;
+      opacity: 0.85;
+    }
+
+    .landing-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.2rem;
+      line-height: 1.3;
+    }
+
+    .landing-sub {
+      font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+      color: var(--text-muted);
+      max-width: 580px;
+      line-height: 1.6;
+      margin-bottom: 2.2rem;
+      font-style: italic;
+    }
+
+    .headphone-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 1.4rem;
+      border-radius: 50px;
+      background: rgba(245, 214, 161, 0.06);
+      border: 1px solid rgba(245, 214, 161, 0.22);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      margin-bottom: 2.6rem;
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(245, 214, 161, 0.08); }
+      50% { box-shadow: 0 0 24px rgba(245, 214, 161, 0.28); }
+    }
+
+    .btn-start {
+      padding: 1rem 2.8rem;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--bg-deep);
+      background: linear-gradient(135deg, #f5d6a1 0%, #e0b168 100%);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 10px 35px rgba(245, 214, 161, 0.25);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .btn-start:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 15px 45px rgba(245, 214, 161, 0.45);
+    }
+
+    /* 3. Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(3, 3, 6, 0.88);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      padding: 2.5rem 2rem;
+      background: rgba(14, 14, 20, 0.95);
+      border: 1px solid rgba(245, 214, 161, 0.25);
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-box h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.15em;
+      color: var(--gold-soft);
+      margin-bottom: 0.6rem;
+    }
+
+    .modal-box p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 1.6rem;
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(245, 214, 161, 0.3);
+      border-radius: 6px;
+      color: var(--text-main);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      outline: none;
+      margin-bottom: 1rem;
+      transition: border-color 0.3s ease;
+    }
+
+    .pass-input:focus {
+      border-color: var(--gold-soft);
+    }
+
+    .error-msg {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.78rem;
+      color: var(--rose-glow);
+      min-height: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+    }
+
+    .btn-unlock {
+      flex: 1;
+      padding: 0.8rem 1.2rem;
+      background: var(--gold-soft);
+      color: #050508;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      padding: 0.8rem 1.1rem;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* 4. Movie Stage & Emotional Word-by-Word Animation */
+    .caption-container {
+      max-width: 840px;
+      min-height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 1.2rem;
+    }
+
+    #caption-text {
+      font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+      font-weight: 400;
+      line-height: 1.6;
+      letter-spacing: 0.015em;
+      color: var(--text-main);
+      text-shadow:
+        0 2px 10px rgba(0, 0, 0, 1),
+        0 6px 28px rgba(0, 0, 0, 0.98),
+        0 0 45px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.9s ease, transform 0.9s ease, filter 0.9s ease;
+    }
+
+    #caption-text.exiting {
+      opacity: 0;
+      transform: translateY(-12px) scale(0.985);
+      filter: blur(9px);
+    }
+
+    #caption-text.breathing {
+      animation: gentleFloat 7s ease-in-out forwards;
+    }
+
+    @keyframes gentleFloat {
+      0%   { transform: translateY(4px) scale(0.99); }
+      100% { transform: translateY(-5px) scale(1.018); }
+    }
+
+    #caption-text.highlight {
+      color: var(--gold-bright);
+      font-style: italic;
+      text-shadow:
+        0 0 32px rgba(245, 214, 161, 0.45),
+        0 4px 24px rgba(0, 0, 0, 1),
+        0 0 45px rgba(0, 0, 0, 0.95);
+    }
+
+    .word-span {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(11px);
+      transform: translateY(14px) scale(0.94);
+      animation: tearfulReveal 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes tearfulReveal {
+      0% {
+        opacity: 0;
+        filter: blur(11px);
+        transform: translateY(14px) scale(0.94);
+      }
+      60% {
+        opacity: 0.95;
+        filter: blur(1px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Subtle HUD Controls during show */
+    .hud-bar {
+      position: fixed;
+      bottom: 9.5vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(86vw, 520px);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    body.cinema-active .hud-bar {
+      opacity: 0.65;
+    }
+
+    body.cinema-active .hud-bar:hover {
+      opacity: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold-soft), var(--rose-glow));
+      transition: width 0.5s linear;
+    }
+
+    .hud-meta {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+
+    .hud-btn {
+      background: none;
+      border: none;
+      color: var(--gold-soft);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* 5. Heartbeat Transition Bridge before Finale */
+    #screen-heartbeat {
+      z-index: 15;
+    }
+
+    .heart-ring {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 214, 161, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      animation: doubleHeartbeat 1.4s ease-in-out infinite;
+      box-shadow: 0 0 40px rgba(245, 214, 161, 0.25), inset 0 0 25px rgba(255, 117, 143, 0.2);
+    }
+
+    .heart-ring::after {
+      content: "";
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 117, 143, 0.3);
+      animation: ringExpand 1.4s ease-out infinite;
+    }
+
+    .heart-symbol {
+      font-size: 2.4rem;
+      color: var(--rose-glow);
+      text-shadow: 0 0 25px rgba(255, 117, 143, 0.8);
+    }
+
+    @keyframes doubleHeartbeat {
+      0% { transform: scale(1); }
+      14% { transform: scale(1.16); }
+      28% { transform: scale(1.02); }
+      42% { transform: scale(1.22); }
+      70% { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes ringExpand {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* 6. PRO-LEVEL GOOSEBUMPS FINALE */
+    #screen-finale {
+      perspective: 1100px;
+      padding: 1.5rem;
+    }
+
+    .finale-card {
+      position: relative;
+      max-width: 720px;
+      width: 100%;
+      padding: clamp(2rem, 5vw, 3.4rem) clamp(1.4rem, 4vw, 3rem);
+      background: linear-gradient(155deg, rgba(22, 19, 28, 0.72) 0%, rgba(9, 8, 13, 0.86) 100%);
+      border: 1px solid rgba(245, 214, 161, 0.32);
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.9),
+        0 0 60px rgba(245, 214, 161, 0.14),
+        inset 0 0 30px rgba(245, 214, 161, 0.06);
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      overflow: hidden;
+    }
+
+    .finale-card::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 45%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 232, 184, 0.12), transparent);
+      transform: rotate(25deg);
+      animation: cardShimmer 6s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes cardShimmer {
+      0% { left: -60%; }
+      45%, 100% { left: 135%; }
+    }
+
+    .finale-crown {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 1.1rem;
+      opacity: 0;
+      animation: finaleFadeUp 1.2s ease forwards 0.3s;
+    }
+
+    .finale-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 5.4vw, 3.75rem);
+      font-weight: 700;
+      line-height: 1.18;
+      margin-bottom: 1.2rem;
+      background: linear-gradient(120deg, #f5d6a1 0%, #fff4db 38%, #ff9eb1 68%, #f5d6a1 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(245, 214, 161, 0.3));
+      opacity: 0;
+      animation: finaleFadeUp 1.4s ease forwards 0.7s, liquidGold 5s linear infinite;
+    }
+
+    @keyframes liquidGold {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    .finale-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 1.4rem;
+      opacity: 0;
+      animation: finaleFadeUp 1.2s ease forwards 1.1s;
+    }
+
+    .finale-divider span {
+      width: 55px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-soft));
+    }
+    .finale-divider span:last-child {
+      background: linear-gradient(90deg, var(--gold-soft), transparent);
+    }
+
+    .finale-note {
+      font-size: clamp(1.18rem, 2.5vw, 1.55rem);
+      color: var(--text-main);
+      max-width: 590px;
+      margin: 0 auto 1.8rem;
+      line-height: 1.72;
+      font-style: italic;
+      opacity: 0;
+      animation: finaleFadeUp 1.4s ease forwards 1.5s;
+    }
+
+    .finale-vow-pill {
+      display: inline-block;
+      padding: 0.55rem 1.3rem;
+      border-radius: 50px;
+      background: rgba(255, 117, 143, 0.1);
+      border: 1px solid rgba(255, 117, 143, 0.32);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffc2ce;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: finaleFadeUp 1.2s ease forwards 1.9s;
+    }
+
+    .seal-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      animation: finaleFadeUp 1.2s ease forwards 2.3s;
+    }
+
+    .btn-seal {
+      position: relative;
+      padding: 0.95rem 2.4rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      background: rgba(245, 214, 161, 0.08);
+      border: 1px solid rgba(245, 214, 161, 0.45);
+      border-radius: 50px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-seal:hover {
+      box-shadow: 0 0 30px rgba(245, 214, 161, 0.35);
+      transform: scale(1.03);
+    }
+
+    .seal-progress {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(245, 214, 161, 0.35), rgba(255, 117, 143, 0.4));
+      transition: width 0.05s linear;
+      pointer-events: none;
+    }
+
+    .secret-vow-reveal {
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      font-size: 1.2rem;
+      color: var(--gold-bright);
+      font-style: italic;
+      transition: max-height 1.2s ease, opacity 1.2s ease, margin 0.8s ease;
+    }
+
+    .secret-vow-reveal.unlocked {
+      max-height: 140px;
+      opacity: 1;
+      margin-top: 0.8rem;
+    }
+
+    .btn-replay-mini {
+      margin-top: 1.2rem;
+      background: none;
+      border: none;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .btn-replay-mini:hover {
+      color: var(--gold-soft);
+    }
+
+    @keyframes finaleFadeUp {
+      from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Seamless Dual-Layer Photo Stage (1.jpg to 6.jpg) -->
+  <div id="photo-stage" class="photo-stage"></div>
+
+  <canvas id="star-canvas"></canvas>
+  <div class="emotion-aura"></div>
+  <div class="vignette"></div>
+
+  <div class="letterbox-top"></div>
+  <div class="letterbox-bottom"></div>
+
+  <!-- Audio File (Place bg.mp3 in the same folder) -->
+  <audio id="bg-music" src="bg.mp3" preload="auto" loop></audio>
+
+  <!-- 1. Smooth Intro Animation -->
+  <section id="screen-intro" class="screen active">
+    <h1 class="intro-text">Hi my girl...</h1>
+  </section>
+
+  <!-- 2. Landing Screen -->
+  <section id="screen-landing" class="screen">
+    <div class="landing-badge">December 23 • A Story Made Only For You</div>
+    <h1 class="landing-title">Get Ready For The Show</h1>
+    <p class="landing-sub">
+      Take a deep breath, be patient, and enjoy every second of our story.
+    </p>
+    <div class="headphone-pill">
+      <span>🎧</span>
+      <span>Don't forget to connect your headphones</span>
+    </div>
+    <button id="open-pass-btn" class="btn-start">Start The Show</button>
+  </section>
+
+  <!-- 3. Password Modal -->
+  <div id="pass-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <h2>Our Secret Key</h2>
+      <p>Enter the date that changed everything</p>
+      <input
+        type="text"
+        id="pass-input"
+        class="pass-input"
+        placeholder="DD-M-YYYY"
+        autocomplete="off"
+      />
+      <div id="error-msg" class="error-msg"></div>
+      <div class="modal-actions">
+        <button id="cancel-pass-btn" class="btn-cancel">Back</button>
+        <button id="unlock-btn" class="btn-unlock">Enter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 3.5-Minute Cinema Stage (7s per line) -->
+  <section id="screen-movie" class="screen">
+    <div class="caption-container">
+      <p id="caption-text"></p>
+    </div>
+  </section>
+
+  <!-- Subtle Timeline Bar -->
+  <div class="hud-bar">
+    <div class="progress-track">
+      <div id="progress-fill" class="progress-fill"></div>
+    </div>
+    <div class="hud-meta">
+      <span id="time-display">00:00 / 03:30</span>
+      <button id="pause-toggle" class="hud-btn">Pause</button>
+    </div>
+  </div>
+
+  <!-- 5. Heartbeat Transition Screen -->
+  <section id="screen-heartbeat" class="screen">
+    <div class="heart-ring">
+      <span class="heart-symbol">♥</span>
+    </div>
+  </section>
+
+  <!-- 6. Pro-Level Goosebumps Finale Screen -->
+  <section id="screen-finale" class="screen">
+    <div id="finale-card" class="finale-card">
+      <div class="finale-crown">December 23 • First Birthday As Mine</div>
+      <h1 class="finale-title">Happy Birthday,<br>My Everything</h1>
+      <div class="finale-divider">
+        <span></span>
+        <strong style="color: var(--gold-soft); font-size: 0.95rem;">✦</strong>
+        <span></span>
+      </div>
+      <p class="finale-note">
+        "From two ordinary strangers in September 2025 to the only soul my heart ever wants—thank you for choosing me, holding onto us when it wasn't easy, and making me the luckiest boy alive. Every version of my future begins and ends with you."
+      </p>
+      <div class="finale-vow-pill">18-08-2026 • One Heart, Zero Ego, Forever Yours</div>
+
+      <div class="seal-wrapper">
+        <button id="btn-seal" class="btn-seal">
+          <div id="seal-progress" class="seal-progress"></div>
+          <span id="seal-label" style="position: relative; z-index: 2;">Hold To Seal Our Promise</span>
+        </button>
+        <div id="secret-vow" class="secret-vow-reveal">
+          "Locked in forever. No matter what happens, I am always standing right beside you—today, tomorrow ......till my last."
+        </div>
+        <button id="replay-btn" class="btn-replay-mini">↻ Watch Our Story Again</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================
+    // 6 PHOTOS SYNCED ACROSS THE TIMELINE (1.jpg to 6.jpg)
+    // =========================================================
+    const CHAPTER_PHOTOS = [
+      { src: "1.jpg", motion: "motion-zoom-in" },     // Part 1 (0:00 - 0:35)
+      { src: "2.jpg", motion: "motion-drift-left" },  // Part 2 (0:35 - 1:10)
+      { src: "3.jpg", motion: "motion-zoom-out" },    // Part 3 (1:10 - 1:45)
+      { src: "4.jpg", motion: "motion-drift-right" }, // Part 4 (1:45 - 2:20)
+      { src: "5.jpg", motion: "motion-zoom-in" },     // Part 5 (2:20 - 2:55)
+      { src: "6.jpg", motion: "motion-zoom-out" }     // Part 6 (2:55 - 3:30)
+    ];
+
+    // =========================================================
+    // 3.5-MINUTE STORY TIMELINE (210 SECONDS | 7s PER CAPTION)
+    // =========================================================
+    const STORY_TIMELINE = [
+      // PART 1 -> 1.jpg (0:00 - 0:35)
+      { time: 0,   photoIdx: 0, text: "September 2025… we were just two ordinary people crossing paths." },
+      { time: 7,   photoIdx: 0, text: "A simple conversation, zero expectations, and no idea what was coming." },
+      { time: 14,  photoIdx: 0, text: "Back then, you were just another familiar face in the crowd." },
+      { time: 21,  photoIdx: 0, text: "Neither of us knew a quiet chapter had just begun." },
+      { time: 28,  photoIdx: 0, text: "Until destiny gave us one shared seat at EBSB.", highlight: true },
+
+      // PART 2 -> 2.jpg (0:35 - 1:10)
+      { time: 35,  photoIdx: 1, text: "Right after that day, for a whole month, it was just a simple 'bye-bye'." },
+      { time: 42,  photoIdx: 1, text: "Then slowly, we started talking—sharing little details about ourselves." },
+      { time: 49,  photoIdx: 1, text: "Text by text, day by day, we got closer without even realizing it." },
+      { time: 56,  photoIdx: 1, text: "Without admitting it out loud, a quiet possessiveness began to grow in both of us." },
+      { time: 63,  photoIdx: 1, text: "We tried to hide it and act normal… yet every now and then, it slipped out on its own.", highlight: true },
+
+      // PART 3 -> 3.jpg (1:10 - 1:45)
+      { time: 70,  photoIdx: 2, text: "A year after we first met, we went back to EBSB—and spent six straight hours together." },
+      { time: 77,  photoIdx: 2, text: "Endless gossip, waiting for each other, and stolen glances across the room." },
+      { time: 84,  photoIdx: 2, text: "I had rehearsed so many plans and scenarios to tell you how I felt…" },
+      { time: 91,  photoIdx: 2, text: "Yet on August 17th, in a random chat, God rewrote the script—and I got caught loving you." },
+      { time: 98,  photoIdx: 2, text: "You told me to say it in person—and on August 18th, you officially became mine.", highlight: true },
+
+      // PART 4 -> 4.jpg (1:45 - 2:20)
+      { time: 105, photoIdx: 3, text: "Even after we got committed, things weren't always easy." },
+      { time: 112, photoIdx: 3, text: "When things got caught at your home and they told you not to speak to me…" },
+      { time: 119, photoIdx: 3, text: "You didn't walk away. You still gave importance to me and held onto us." },
+      { time: 126, photoIdx: 3, text: "That quiet loyalty made me realize I had found the rarest soul in the world." },
+      { time: 133, photoIdx: 3, text: "I cherish every single nook and corner of who you are.", highlight: true },
+
+      // PART 5 -> 5.jpg (2:20 - 2:55)
+      { time: 140, photoIdx: 4, text: "Even when you get angry at me and your head turns a sharp 90 degrees…" },
+      { time: 147, photoIdx: 4, text: "I don't feel mad—I just look at you and see the cutest kid in the world." },
+      { time: 154, photoIdx: 4, text: "Before you entered my life, I was never this soft, calm, or free of ego with anyone." },
+      { time: 161, photoIdx: 4, text: "With you, even if I ever get upset, everything melts away within ten minutes." },
+      { time: 168, photoIdx: 4, text: "You are the only person in this world who has that access to my heart.", highlight: true },
+
+      // PART 6 -> 6.jpg (2:55 - 3:30)
+      { time: 175, photoIdx: 5, text: "I can't even bear the thought of ever seeing you sad." },
+      { time: 182, photoIdx: 5, text: "I promise I will never leave you—not in anger, not for fun, and never in silence." },
+      { time: 189, photoIdx: 5, text: "Even if you make a mistake, I will stand for you in front of everyone first, and talk to you softly in private." },
+      { time: 196, photoIdx: 5, text: "There is no limit to my love for you, and no one else can ever fill your place." },
+      { time: 203, photoIdx: 5, text: "Happy first birthday as mine, my everything. I love you endlessly.", highlight: true }
+    ];
+
+    const TOTAL_DURATION = 210; // 3 mins 30 secs (30 lines × 7 seconds)
+    const SECRET_PASS = "18-8-2026";
+
+    // DOM Elements
+    const photoStage = document.getElementById("photo-stage");
+    const screenIntro = document.getElementById("screen-intro");
+    const screenLanding = document.getElementById("screen-landing");
+    const screenMovie = document.getElementById("screen-movie");
+    const screenHeartbeat = document.getElementById("screen-heartbeat");
+    const screenFinale = document.getElementById("screen-finale");
+    const passModal = document.getElementById("pass-modal");
+    const passInput = document.getElementById("pass-input");
+    const errorMsg = document.getElementById("error-msg");
+    const captionText = document.getElementById("caption-text");
+    const progressFill = document.getElementById("progress-fill");
+    const timeDisplay = document.getElementById("time-display");
+    const pauseToggle = document.getElementById("pause-toggle");
+    const bgMusic = document.getElementById("bg-music");
+
+    let elapsedSeconds = 0;
+    let timerInterval = null;
+    let isPaused = false;
+    let currentSlideIndex = -1;
+    let currentPhotoIdx = -1;
+    let triggerMeteorBurst = null;
+
+    // Prebuild & Preload the 6 Photo Slots for Smooth, Visible Crossfades
+    const photoSlots = CHAPTER_PHOTOS.map((item) => {
+      const slot = document.createElement("div");
+      slot.className = "photo-slot";
+
+      const ambient = document.createElement("div");
+      ambient.className = "photo-ambient";
+      ambient.style.backgroundImage = `url('${item.src}')`;
+
+      const img = document.createElement("img");
+      img.className = `photo-main ${item.motion}`;
+      img.src = item.src;
+      img.alt = "";
+
+      slot.appendChild(ambient);
+      slot.appendChild(img);
+      photoStage.appendChild(slot);
+      return slot;
+    });
+
+    function switchChapterPhoto(idx) {
+      if (idx === currentPhotoIdx || !photoSlots[idx]) return;
+      photoSlots.forEach((slot, i) => {
+        if (i === idx) {
+          const img = slot.querySelector(".photo-main");
+          const motionClass = CHAPTER_PHOTOS[i].motion;
+          img.classList.remove(motionClass);
+          void img.offsetWidth;
+          img.classList.add(motionClass);
+          slot.classList.add("active");
+        } else {
+          slot.classList.remove("active");
+        }
+      });
+      currentPhotoIdx = idx;
+    }
+
+    // 1. Intro Transition ("Hi my girl..." -> Landing Screen)
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        screenIntro.classList.remove("active");
+        setTimeout(() => {
+          screenLanding.classList.add("active");
+        }, 750);
+      }, 4300);
+    });
+
+    // 2. Password Modal Handlers
+    document.getElementById("open-pass-btn").addEventListener("click", () => {
+      passModal.classList.add("open");
+      errorMsg.textContent = "";
+      passInput.value = "";
+      setTimeout(() => passInput.focus(), 200);
+    });
+
+    document.getElementById("cancel-pass-btn").addEventListener("click", () => {
+      passModal.classList.remove("open");
+    });
+
+    function attemptUnlock() {
+      const entered = passInput.value.trim().replace(/\//g, "-");
+      if (entered === SECRET_PASS || entered === "18-08-2026") {
+        passModal.classList.remove("open");
+        startCinemaExperience();
+      } else {
+        errorMsg.textContent = "Not quite… think of the day we officially became ours.";
+        passInput.value = "";
+        passInput.focus();
+      }
+    }
+
+    document.getElementById("unlock-btn").addEventListener("click", attemptUnlock);
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptUnlock();
+    });
+
+    // 3. Start Cinema Experience
+    function startCinemaExperience() {
+      screenLanding.classList.remove("active");
+      screenHeartbeat.classList.remove("active");
+      screenFinale.classList.remove("active");
+      document.body.classList.remove("finale-mode");
+      document.body.classList.add("cinema-active");
+
+      // Play bg.mp3 smoothly
+      bgMusic.currentTime = 0;
+      bgMusic.volume = 0.85;
+      bgMusic.play().catch(() => {});
+
+      elapsedSeconds = 0;
+      currentSlideIndex = -1;
+      currentPhotoIdx = -1;
+      isPaused = false;
+      pauseToggle.textContent = "Pause";
+
+      setTimeout(() => {
+        screenMovie.classList.add("active");
+        updateTimeline();
+        startTimer();
+      }, 900);
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isPaused) return;
+        elapsedSeconds++;
+        updateTimeline();
+        if (elapsedSeconds >= TOTAL_DURATION) {
+          clearInterval(timerInterval);
+          finishCinemaExperience();
+        }
+      }, 1000);
+    }
+
+    function formatTime(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, "0");
+      const s = String(secs % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderEmotionalCaption(slide) {
+      captionText.classList.add("exiting");
+
+      setTimeout(() => {
+        // Sync photo & highlight bloom
+        switchChapterPhoto(slide.photoIdx);
+        if (slide.highlight) {
+          photoStage.classList.add("highlight-bloom");
+        } else {
+          photoStage.classList.remove("highlight-bloom");
+        }
+
+        captionText.className = slide.highlight ? "highlight" : "";
+        captionText.innerHTML = "";
+
+        const words = slide.text.split(" ");
+        words.forEach((word, idx) => {
+          const span = document.createElement("span");
+          span.className = "word-span";
+          span.textContent = word;
+          span.style.animationDelay = `${idx * 0.14}s`;
+          captionText.appendChild(span);
+
+          if (idx < words.length - 1) {
+            captionText.appendChild(document.createTextNode(" "));
+          }
+        });
+
+        void captionText.offsetWidth;
+        captionText.classList.add("breathing");
+      }, 550);
+    }
+
+    function updateTimeline() {
+      const clamped = Math.min(elapsedSeconds, TOTAL_DURATION);
+      const pct = (clamped / TOTAL_DURATION) * 100;
+      progressFill.style.width = `${pct}%`;
+      timeDisplay.textContent = `${formatTime(clamped)} / ${formatTime(TOTAL_DURATION)}`;
+
+      let activeIdx = 0;
+      for (let i = 0; i < STORY_TIMELINE.length; i++) {
+        if (clamped >= STORY_TIMELINE[i].time) {
+          activeIdx = i;
+        } else {
+          break;
+        }
+      }
+
+      if (activeIdx !== currentSlideIndex) {
+        currentSlideIndex = activeIdx;
+        renderEmotionalCaption(STORY_TIMELINE[activeIdx]);
+      }
+    }
+
+    // Pause / Resume
+    pauseToggle.addEventListener("click", () => {
+      isPaused = !isPaused;
+      pauseToggle.textContent = isPaused ? "Resume" : "Pause";
+      if (isPaused) {
+        bgMusic.pause();
+      } else {
+        bgMusic.play().catch(() => {});
+      }
+    });
+
+    // 4. Heartbeat Transition -> Goosebumps Finale
+    function finishCinemaExperience() {
+      screenMovie.classList.remove("active");
+      document.body.classList.remove("cinema-active");
+      photoStage.classList.remove("highlight-bloom");
+
+      setTimeout(() => {
+        screenHeartbeat.classList.add("active");
+      }, 800);
+
+      setTimeout(() => {
+        screenHeartbeat.classList.remove("active");
+        document.body.classList.add("finale-mode");
+        screenFinale.classList.add("active");
+        if (triggerMeteorBurst) triggerMeteorBurst(12);
+      }, 4200);
+    }
+
+    // 5. Interactive Hold-To-Seal Promise Button
+    const btnSeal = document.getElementById("btn-seal");
+    const sealProgress = document.getElementById("seal-progress");
+    const sealLabel = document.getElementById("seal-label");
+    const secretVow = document.getElementById("secret-vow");
+    let holdTimer = null;
+    let holdPct = 0;
+    let vowSealed = false;
+
+    function startHold(e) {
+      if (vowSealed) return;
+      e.preventDefault();
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        holdPct += 4;
+        sealProgress.style.width = `${Math.min(holdPct, 100)}%`;
+        if (holdPct >= 100) {
+          clearInterval(holdTimer);
+          vowSealed = true;
+          sealLabel.textContent = "♥ Sealed Forever • 18-08-2026 ♥";
+          secretVow.classList.add("unlocked");
+          if (triggerMeteorBurst) triggerMeteorBurst(18);
+        }
+      }, 50);
+    }
+
+    function cancelHold() {
+      if (vowSealed) return;
+      clearInterval(holdTimer);
+      holdPct = 0;
+      sealProgress.style.width = "0%";
+    }
+
+    btnSeal.addEventListener("mousedown", startHold);
+    btnSeal.addEventListener("touchstart", startHold, { passive: false });
+    window.addEventListener("mouseup", cancelHold);
+    window.addEventListener("touchend", cancelHold);
+
+    // Subtle 3D Tilt on Finale Card
+    const finaleCard = document.getElementById("finale-card");
+    document.addEventListener("mousemove", (e) => {
+      if (!screenFinale.classList.contains("active")) return;
+      const x = (e.clientX / window.innerWidth - 0.5) * 8;
+      const y = (e.clientY / window.innerHeight - 0.5) * -8;
+      finaleCard.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+
+    // Replay Button
+    document.getElementById("replay-btn").addEventListener("click", () => {
+      vowSealed = false;
+      holdPct = 0;
+      sealProgress.style.width = "0%";
+      sealLabel.textContent = "Hold To Seal Our Promise";
+      secretVow.classList.remove("unlocked");
+      startCinemaExperience();
+    });
+
+    // =========================================================
+    // AMBIENT STARFIELD & SHOOTING METEOR CANVAS
+    // =========================================================
+    (function initStarfield() {
+      const canvas = document.getElementById("star-canvas");
+      const ctx = canvas.getContext("2d");
+      let width, height, stars = [], meteors = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        stars = Array.from({ length: 130 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.4 + 0.3,
+          alpha: Math.random() * 0.7 + 0.15,
+          speed: Math.random() * 0.18 + 0.04,
+          twinkle: Math.random() * 0.02 + 0.005
+        }));
+      }
+
+      function spawnMeteor() {
+        meteors.push({
+          x: Math.random() * width * 0.9,
+          y: Math.random() * height * 0.35,
+          len: Math.random() * 90 + 60,
+          speed: Math.random() * 9 + 7,
+          alpha: 1
+        });
+      }
+
+      triggerMeteorBurst = (count) => {
+        for (let i = 0; i < count; i++) {
+          setTimeout(spawnMeteor, i * 180);
+        }
+      };
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const s of stars) {
+          s.y -= s.speed;
+          if (s.y < 0) s.y = height;
+          s.alpha += s.twinkle;
+          if (s.alpha > 0.85 || s.alpha < 0.15) s.twinkle *= -1;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 224, 185, ${s.alpha})`;
+          ctx.fill();
+        }
+
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i];
+          m.x += m.speed;
+          m.y += m.speed * 0.55;
+          m.alpha -= 0.018;
+
+          if (m.alpha <= 0) {
+            meteors.splice(i, 1);
+            continue;
+          }
+
+          const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.len, m.y - m.len * 0.55);
+          grad.addColorStop(0, `rgba(255, 232, 184, ${m.alpha})`);
+          grad.addColorStop(1, "rgba(255, 232, 184, 0)");
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(m.x - m.len, m.y - m.len * 0.55);
+          ctx.stroke();
+        }
+
+        if (Math.random() < 0.004) spawnMeteor();
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      draw();
+    })();
+  </script>
+</body>
+</html>
