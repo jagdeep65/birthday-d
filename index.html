@@ -203,6 +203,29 @@
       pointer-events: auto;
     }
 
+    /* 0. ENTRY GATE (Unlocks bg0.mp3 cleanly on first tap) */
+    .entry-btn {
+      margin-top: 2rem;
+      padding: 0.95rem 2.6rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--bg-deep);
+      background: linear-gradient(135deg, #f5d6a1 0%, #e0b168 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 12px 35px rgba(245, 214, 161, 0.28);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .entry-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 45px rgba(245, 214, 161, 0.45);
+    }
+
     /* 1. COUNTDOWN SCREEN (Before Dec 23, 2026) */
     .countdown-eyebrow {
       font-family: 'Montserrat', sans-serif;
@@ -888,8 +911,16 @@
   <div class="letterbox-bottom"></div>
 
   <!-- Audio Files (Place bg0.mp3 and bg.mp3 in the same folder) -->
-  <audio id="bg0-music" src="bg0.mp3" preload="auto" autoplay loop></audio>
+  <audio id="bg0-music" src="bg0.mp3" preload="auto" loop></audio>
   <audio id="bg-music" src="bg.mp3" preload="auto" loop></audio>
+
+  <!-- 0. ENTRY GATE (Starts bg0.mp3 cleanly on first tap) -->
+  <section id="screen-entry" class="screen active">
+    <div class="countdown-eyebrow">December 23, 2026</div>
+    <h1 class="countdown-heading">I Made Something For You</h1>
+    <p class="countdown-sub">Put your headphones on and step inside.</p>
+    <button id="enter-site-btn" class="entry-btn">Tap To Enter</button>
+  </section>
 
   <!-- 1. COUNTDOWN SCREEN (Unlocks Dec 23, 2026 at 00:00:00) -->
   <section id="screen-countdown" class="screen">
@@ -1037,15 +1068,6 @@
       }
     };
 
-    // Autoplay immediately; if browser blocks it, unlock on first tap/click/key anywhere
-    ["click", "touchstart", "keydown"].forEach((evt) => {
-      document.addEventListener(evt, function unlockBg0() {
-        if (!violin.isPlaying && !document.body.classList.contains("cinema-active")) {
-          violin.start();
-        }
-      }, { once: true });
-    });
-
     // =========================================================
     // 6 PHOTOS SYNCED ACROSS THE TIMELINE (1.jpg to 6.jpg)
     // =========================================================
@@ -1104,6 +1126,8 @@
 
     // DOM Elements
     const photoStage = document.getElementById("photo-stage");
+    const screenEntry = document.getElementById("screen-entry");
+    const enterSiteBtn = document.getElementById("enter-site-btn");
     const screenCountdown = document.getElementById("screen-countdown");
     const screenBdayIntro = document.getElementById("screen-bday-intro");
     const bdayLineEl = document.getElementById("bday-line");
@@ -1175,11 +1199,29 @@
       currentPhotoIdx = idx;
     }
 
+    // 0. ENTRY GATE -> Starts bg0.mp3 immediately, then opens Countdown (or Birthday Intro)
+    enterSiteBtn.addEventListener("click", () => {
+      violin.start();
+      screenEntry.classList.remove("active");
+
+      setTimeout(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("preview") === "1" || Date.now() >= UNLOCK_TIME) {
+          startBirthdaySequence();
+        } else {
+          screenCountdown.classList.add("active");
+          updateCountdown();
+          countdownInterval = setInterval(updateCountdown, 1000);
+        }
+      }, 650);
+    });
+
     // 1. COUNTDOWN -> LINE-BY-LINE BIRTHDAY INTRO
     function startBirthdaySequence() {
       if (bdayStarted) return;
       bdayStarted = true;
       clearInterval(countdownInterval);
+      screenEntry.classList.remove("active");
       screenCountdown.classList.remove("active");
       petalShowerActive = true;
 
@@ -1248,21 +1290,12 @@
       cdSecs.textContent = String(s).padStart(2, "0");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      violin.start();
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("preview") === "1" || Date.now() >= UNLOCK_TIME) {
-        startBirthdaySequence();
-      } else {
-        screenCountdown.classList.add("active");
-        updateCountdown();
-        countdownInterval = setInterval(updateCountdown, 1000);
-      }
-    });
-
     // Secret preview shortcut before Dec 23: Ctrl + Shift + U
     document.addEventListener("keydown", (e) => {
       if (e.ctrlKey && e.shiftKey && (e.key === "U" || e.key === "u")) {
+        if (!violin.isPlaying && !document.body.classList.contains("cinema-active")) {
+          violin.start();
+        }
         startBirthdaySequence();
       }
     });
